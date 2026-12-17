@@ -25,7 +25,7 @@
 1. **最小可編譯階段（MVP）**：先建立 `Cargo.toml` 與 `src/main.rs`，只建立空白視窗與單一 `gpui-kit` 元件。
 2. **編譯驗證**：執行 `cargo check` 與 `cargo build`，確認零錯誤後再繼續堆疊功能。
 3. **漸進式開發**：一次只實作一個功能模組（例如先做版面配置 -> 再接資料狀態 -> 最後加事件與檔案讀寫）。
-4. **交付前檢查**：執行 `cargo clippy` 並修復明顯警告。
+4. **交付前檢查**：執行 `cargo fmt --check`、`cargo check`、`cargo clippy --all-targets -- -D warnings` 與 `cargo test` 並修復所有錯誤與警告。
 
 ## 5. 輸出與溝通風格
 - 修改程式碼後，簡要列出變更的檔案與驗證指令結果。
@@ -67,7 +67,7 @@ cargo build                     # 除錯建置
 cargo build --release           # 效能/發布建置（驗證 120 FPS 基準）
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
-cargo test                      # 單元測試與 #[gpui::test]
+cargo test                      # 單元測試與 #[gpui_kit::test]
 # 若啟用 Wasm：
 cargo check --target wasm32-unknown-unknown
 ```

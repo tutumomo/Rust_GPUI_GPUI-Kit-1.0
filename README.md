@@ -1,52 +1,63 @@
-# Rust + GPUI + GPUI Kit 1.0 開發規格與 AGENTS.md 範本
+# 蕃茄時鐘（Pomodoro GPUI）
 
-本倉庫提供使用 **Rust + GPUI + GPUI Kit 1.0** 開發跨平台原生桌面應用程式（macOS / Windows / Linux，並保留 Wasm 瀏覽器端編譯能力）的完整開發規格書與 AI Agent 協作規範範本。
+使用 **Rust + GPUI + GPUI Kit 1.0** 開發的跨平台原生桌面蕃茄時鐘應用程式（macOS / Windows / Linux）。
 
-> **技術背景**：隨著 Zed 官方將底層 GPU 渲染引擎 **GPUI** 獨立拆倉並切換至 Apache 2.0，上層框架 **GPUI Kit 1.0** 正式發布穩定版（內建 75+ 開箱元件、`gpui-shell` 動態 JS 插件運行時、原生 120 FPS GPU 直出與 Wasm 支援），提供開發者一套輕量、高效能且適合結合 AI Agent 協作的原生跨平台桌面開發方案。
-
----
-
-## 倉庫文件導覽
-
-| 檔案 | 說明 |
-|---|---|
-| [`AGENTS.md`](./AGENTS.md) | **AI Agent 開發規範範本**：核心技術棧、動手前查核 API 守則、GPUI / GPUI Kit 1.0 編碼慣例、狀態生命週期、JS 插件沙箱與 Wasm 條件編譯規範、驗證流程與 Never List。 |
-| [`SPEC.md`](./SPEC.md) | **完整開發規格書範本**：專案資訊與目錄結構、產品需求與驗收表、分層架構、UI/UX 與 Design Tokens 規範、`gpui-shell` 插件規格、Wasm 相容矩陣、測試與 CI、跨平台打包、里程碑與風險對策。 |
-| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | 貢獻與文件更新指引。 |
-| [`LICENSE`](./LICENSE) | Apache License 2.0。 |
+> **技術背景**：Zed 官方已將底層 GPU 渲染引擎 **GPUI** 獨立拆倉並切換至 Apache 2.0；上層框架 **GPUI Kit 1.0** 提供 75+ 開箱元件、Design Tokens、原生 120 FPS GPU 渲染與 Wasm 支援。
 
 ---
 
-## 如何使用本範本
+## 功能特色
 
-1. 複製或 fork 本倉庫作為新桌面應用程式的起始專案。
-2. 依實際產品需求，填寫 `SPEC.md` 中的：
-   - 「專案名稱」與「目標平台」
-   - 核心使用者故事（P0 / P1 / P2）與 Non-Goals
-   - 是否啟用 `gpui-shell` 動態 JS 插件與 Wasm 瀏覽器端支援
-3. 確認本機 `Cargo.toml` 實際鎖定的 `gpui`、`gpui-kit`、`gpui-shell` 版本與 API 後，再依 `AGENTS.md` 的 **MVP → 編譯驗證 → 漸進式開發 → 交付前檢查** 流程推進。
-4. 將 `AGENTS.md` 放在專案根目錄，供 AI Coding Agent（Antigravity、Claude Code、Codex 等）自動讀取並遵循。
-
----
-
-## 核心技術棧
-
-- **語言**：Rust (2021 / 2024 edition)
-- **渲染引擎**：`gpui`（Zed 官方開源、Apache 2.0、GPU 直接繪製，目標 120 FPS / ≤ 8ms 幀預算）
-- **UI 元件庫**：`gpui-kit` 1.0（75+ 商用元件、Theme / Design Tokens）
-- **動態插件（選用）**：`gpui-shell`（JavaScript 插件運行時與權限隔離）
-- **跨平台目標**：macOS / Windows / Linux + Wasm（`wasm32-unknown-unknown`，選用）
+- **標準蕃茄工作法**：專注（預設 25 分）→ 短休息（5 分）→ 每 4 顆蕃茄後長休息（15 分）。
+- **圓形進度倒數環**：封裝 GPUI Kit 1.0 `ProgressCircle`，依階段顯示主題語意色。
+- **完整計時控制**：開始 / 暫停 / 繼續 / 重置 / 跳過，以及手動切換階段。
+- **鍵盤快捷鍵**：
+  - `Space`：開始 / 暫停
+  - `R`：重置目前階段
+  - `S`：跳過至下一階段
+  - `T`：切換深色 / 淺色主題
+  - `Cmd+,` / `Ctrl+,`：開關設定頁；`Esc` 返回計時主畫面
+- **可自訂設定**：四段時間長度、長休息間隔、自動開始休息/專注、完成通知開關（含輸入驗證與範圍夾限）。
+- **本機持久化**：設定與已完成蕃茄數以原子寫入儲存於平台設定目錄（`pomodoro-gpui/state.json`），背景執行不阻塞 UI。
+- **階段完成通知**：透過 GPUI Kit 內建通知系統即時提醒。
 
 ---
 
-## 快速開始（專案初始化後）
+## 快速開始
+
+需求：Rust Stable（已通過 `rustc 1.100.1` 驗證）與 macOS / Windows / Linux 桌面環境。
 
 ```bash
-cargo check
-cargo build
-cargo clippy --all-targets -- -D warnings
+# 執行應用程式
+cargo run
+
+# 開發驗證
 cargo fmt --check
+cargo check
+cargo clippy --all-targets -- -D warnings
 cargo test
+
+# 發布建置
+cargo build --release
+```
+
+---
+
+## 專案結構
+
+```text
+.
+├── AGENTS.md                      # AI Agent 協作開發規範
+├── SPEC.md                        # 完整開發規格書
+├── Cargo.toml                     # Rust + gpui-kit 1.0 依賴設定
+├── src/
+│   ├── main.rs                    # 入口、視窗初始化、快捷鍵與主題
+│   ├── app.rs                     # Root View、計時迴圈、設定與事件
+│   ├── state.rs                   # 蕃茄狀態機與單元測試
+│   ├── components/                # 自訂業務元件（timer_ring.rs）
+│   └── services/                  # 持久化服務（persistence.rs）
+├── CONTRIBUTING.md                # 貢獻指引
+└── LICENSE                        # Apache License 2.0
 ```
 
 ---
