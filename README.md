@@ -49,6 +49,7 @@ cargo build --release
 .
 ├── AGENTS.md                      # AI Agent 協作開發規範
 ├── SPEC.md                        # 完整開發規格書
+├── docs/DEV_NOTES.md              # GPUI Kit 1.0 開發與測試經驗備忘
 ├── Cargo.toml                     # Rust + gpui-kit 1.0 依賴設定
 ├── src/
 │   ├── main.rs                    # 入口、視窗初始化、快捷鍵與主題

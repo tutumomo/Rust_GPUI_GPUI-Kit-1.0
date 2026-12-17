@@ -62,6 +62,7 @@
 
 ## 7. 常用指令速查（依實際專案補齊）
 ```bash
+source "$HOME/.cargo/env"       # 若新 shell 找不到 rustc/cargo
 cargo check                     # 快速型別與編譯檢查
 cargo build                     # 除錯建置
 cargo build --release           # 效能/發布建置（驗證 120 FPS 基準）
@@ -78,3 +79,12 @@ cargo check --target wasm32-unknown-unknown
 - 禁止在主渲染執行緒執行同步阻塞 I/O 或重運算。
 - 禁止在 `render()` 中直接修改狀態卻忘記 `cx.notify()`，或於 `render()` 中觸發狀態變更導致無限重繪。
 - 禁止未經驗證即宣稱完成；至少須通過 `cargo check`、`cargo clippy` 與相關 `cargo test` 後才可回報完成。
+
+## 9. 已驗證的 GPUI Kit 1.0 實戰經驗（詳見 `docs/DEV_NOTES.md`）
+- **Trait 必須明確 import**：`ButtonVariants`（按鈕變體）、`Sizable`（尺寸）、`ActiveTheme`（`cx.theme()`）、`WindowExt`（通知/對話框）、`FluentBuilder`（`.when_some()`）、`AppContext`（`cx.new`）、`InteractiveElement`（`.id()`）、`TaskExt`（`detach_and_log_err`）、`StyledExt`（`.v_flex()`/`.h_flex()`）。
+- **ElementId 限制**：不支援 `(&str, &str)` tuple；重複元件請使用穩定索引 `(&str, usize/u32/u64)` 或 domain id。
+- **資產與 Icon**：啟動須 `.with_assets(gpui_kit::assets::Assets)`，否則 `IconName` 圖示不顯示。
+- **非同步與視窗互動**：計時迴圈使用 `cx.spawn_in(window, ...)` + `this.update_in(cx, |this, window, cx| ...)`，並把 `Task` 存於 View 欄位避免提前 drop；檔案 I/O 用 `cx.background_executor().spawn(...)`。
+- **測試**：`dev-dependencies` 啟用 `gpui-kit` 的 `test-support` feature，UI 測試巨集為 `#[gpui_kit::test]`；純狀態測試方法可標 `#[cfg(test)]` 避免非測試 build 的 `dead_code` 警告。
+- **Clippy**：Edition 2024 + `-D warnings` 下巢狀 `if let` 須改用 let-chain，避免 `collapsible_if`。
+- **視覺 Token**：`ProgressCircle` 值域為 `0.0..=100.0`；大字級用 `text_size(rems(...))`；全數顏色取自 `cx.theme()`，禁止寫死 hex。
