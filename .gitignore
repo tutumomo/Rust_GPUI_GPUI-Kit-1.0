@@ -1,0 +1,26 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+Cargo.lock.bak
+
+# Wasm / JS build outputs
+/dist/
+/pkg/
+node_modules/
+
+# IDE / Editors
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / Local env
+*.log
+.env
+.env.local
